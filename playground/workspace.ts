@@ -151,3 +151,113 @@ ws.on("cell:created", ({ id }) => {
 // // CROSS-SHELL — one format: a WIDGET document (layout '1', one `c1` cell)
 // // applies here verbatim, and a workspace cell's state restores into a widget.
 // // ws.applyState(widget.getState());
+// --- Gemini AI Chat Popup Setup ---
+window.addEventListener('DOMContentLoaded', () => {
+  const GEMINI_API_KEY = AQ.Ab8RN6KbIHJSAV6LNkYIUrrxuiWgt-S6negL1rIE6TWYks8BMA
+
+  // Floating Toggle Button
+  const toggleBtn = document.createElement('button');
+  toggleBtn.innerText = '✨ Ask Gemini';
+  Object.assign(toggleBtn.style, {
+    position: 'fixed', bottom: '20px', right: '20px', zIndex: '9999',
+    padding: '12px 18px', borderRadius: '30px', border: 'none',
+    backgroundColor: '#2563eb', color: '#fff', fontWeight: 'bold',
+    cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+  });
+  document.body.appendChild(toggleBtn);
+
+  // Chat Popup Container
+  const chatBox = document.createElement('div');
+  Object.assign(chatBox.style, {
+    position: 'fixed', bottom: '80px', right: '20px', width: '320px',
+    height: '420px', backgroundColor: '#1e1e1e', color: '#fff',
+    borderRadius: '12px', display: 'none', flexDirection: 'column',
+    zIndex: '9999', boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+    overflow: 'hidden', fontFamily: 'sans-serif'
+  });
+
+  chatBox.innerHTML = `
+    <div style="padding: 12px 16px; background: #2563eb; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+      <span>Vela AI Assistant</span>
+      <span id="gemini-close" style="cursor: pointer; font-size: 18px;">&times;</span>
+    </div>
+    <div id="gemini-messages" style="flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 14px;"></div>
+    <div style="padding: 10px; border-top: 1px solid #333; display: flex; gap: 6px;">
+      <input id="gemini-input" type="text" placeholder="Ask something..." style="flex: 1; padding: 8px; border-radius: 6px; border: none; outline: none; background: #2d2d2d; color: #fff;" />
+      <button id="gemini-send" style="padding: 8px 14px; border-radius: 6px; border: none; background: #2563eb; color: #fff; cursor: pointer; font-weight: bold;">Send</button>
+    </div>
+  `;
+  document.body.appendChild(chatBox);
+
+  const messagesDiv = chatBox.querySelector('#gemini-messages');
+  const inputField = chatBox.querySelector('#gemini-input');
+  const sendBtn = chatBox.querySelector('#gemini-send');
+  const closeBtn = chatBox.querySelector('#gemini-close');
+
+  toggleBtn.onclick = () => {
+    chatBox.style.display = chatBox.style.display === 'none' ? 'flex' : 'none';
+  };
+  closeBtn.onclick = () => {
+    chatBox.style.display = 'none';
+  };
+
+  function appendMessage(sender, text) {
+    const msg = document.createElement('div');
+    msg.style.padding = '8px 12px';
+    msg.style.borderRadius = '8px';
+    msg.style.maxWidth = '85%';
+    msg.style.wordWrap = 'break-word';
+    if (sender === 'user') {
+      msg.style.alignSelf = 'flex-end';
+      msg.style.backgroundColor = '#2563eb';
+    } else {
+      msg.style.alignSelf = 'flex-start';
+      msg.style.backgroundColor = '#333';
+    }
+    msg.innerText = text;
+    messagesDiv.appendChild(msg);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const prompt = inputField.value.trim();
+    if (!prompt) return;
+
+    appendMessage('user', prompt);
+    inputField.value = '';
+
+    const loadingMsg = document.createElement('div');
+    loadingMsg.innerText = 'Thinking...';
+    loadingMsg.style.fontSize = '12px';
+    loadingMsg.style.color = '#aaa';
+    messagesDiv.appendChild(loadingMsg);
+
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        }
+      );
+
+      const data = await response.json();
+      messagesDiv.removeChild(loadingMsg);
+
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.';
+      appendMessage('bot', reply);
+    } catch (error) {
+      messagesDiv.removeChild(loadingMsg);
+      appendMessage('bot', 'Error connecting to Gemini API.');
+      console.error(error);
+    }
+  }
+
+  sendBtn.onclick = sendMessage;
+  inputField.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+});
