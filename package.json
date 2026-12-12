@@ -123,6 +123,7 @@
   },
   "dependencies": {
     "@luxalgo/vela-ui": "^0.4.7"
+  },"typescript": "^5.0.0"
   },
   "skills": [
     "npm:@luxalgo/vela-ui"
