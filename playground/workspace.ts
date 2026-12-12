@@ -178,22 +178,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   chatBox.innerHTML = `
     <div style="padding: 12px 16px; background: #2563eb; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
-      <span>Vela AI Assistant</span>
-      <span id="gemini-close" style="cursor: pointer; font-size: 18px;">&times;</span>
-    </div>
-    <div id="gemini-messages" style="flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 14px;"></div>
-    <div style="padding: 10px; border-top: 1px solid #333; display: flex; gap: 6px;">
-      <input id="gemini-input" type="text" placeholder="Ask something..." style="flex: 1; padding: 8px; border-radius: 6px; border: none; outline: none; background: #2d2d2d; color: #fff;" />
-      <button id="gemini-send" style="padding: 8px 14px; border-radius: 6px; border: none; background: #2563eb; color: #fff; cursor: pointer; font-weight: bold;">Send</button>
-    </div>
-  `;
-  document.body.appendChild(chatBox);
-
-  const messagesDiv = chatBox.querySelector('#gemini-messages');
-  const inputField = chatBox.querySelector('#gemini-input');
-  const sendBtn = chatBox.querySelector('#gemini-send');
-  const closeBtn = chatBox.querySelector('#gemini-close');
-
+     
   toggleBtn.onclick = () => {
     chatBox.style.display = chatBox.style.display === 'none' ? 'flex' : 'none';
   };
